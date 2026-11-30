@@ -187,4 +187,4 @@ bukti/       output asli dari setiap pengujian (01–09)
 
 ## Dokumentasi screenshot
 
-Screenshot setiap langkah (diambil di laptop Windows) ada di [`screenshots/`](screenshots/README.md). Halaman itu berisi daftar perintah, apa yang harus terlihat di tiap gambar, dan galeri untuk laporan.
+Screenshot setiap langkah (diambil di laptop Windows) ada di [`screenshots/`](screenshots/README.md). Setiap screenshot disertai perintah yang dijalankan dan penjelasan apa yang dibuktikannya.
