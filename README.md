@@ -182,3 +182,9 @@ curl -i http://localhost:8000/demo01   # 302
 container/   salinan Dockerfile, compose.yaml, .dockerignore, .env.example, docker/entrypoint.sh
 bukti/       output asli dari setiap pengujian (01–09)
 ```
+
+---
+
+## Dokumentasi screenshot
+
+Screenshot setiap langkah (diambil di laptop Windows) ada di [`screenshots/`](screenshots/README.md). Halaman itu berisi daftar perintah, apa yang harus terlihat di tiap gambar, dan galeri untuk laporan.
