@@ -1,0 +1,21 @@
+$ git check-ignore -v .env
+.gitignore:3:.env	.env
+
+$ git log --all --name-only --format= | grep -cx .env   # 0 = .env tidak pernah di-commit
+0
+
+$ grep -E "PASSWORD|APP_KEY" .env.example
+APP_KEY=
+DB_PASSWORD=
+DB_ROOT_PASSWORD=
+REDIS_PASSWORD=null
+MAIL_PASSWORD=null
+
+$ git log --format="%h %an %s" origin/main..container/auto-migrate
+5a068e6 Hanabilla container: entrypoint jalankan migrate dan seeder otomatis saat start
+d8e0a5f Hanabilla container: ganti ADD --chmod dengan ADD + RUN chmod agar bisa build tanpa BuildKit
+
+$ git log --all --author=Hanabilla --format="%h %ad %s" --date=short
+5a068e6 2026-11-30 container: entrypoint jalankan migrate dan seeder otomatis saat start
+d8e0a5f 2026-11-30 container: ganti ADD --chmod dengan ADD + RUN chmod agar bisa build tanpa BuildKit
+9756eee 2026-11-17 feat: dockerize app dengan stage test, mysql, dan redis

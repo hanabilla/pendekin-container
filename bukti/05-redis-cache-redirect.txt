@@ -1,0 +1,11 @@
+$ docker compose exec redis redis-cli -n 1 FLUSHDB
+OK
+$ docker compose exec redis redis-cli -n 1 --scan   # sebelum redirect
+(kosong)
+
+$ curl -o /dev/null http://localhost:8001/demo01
+$ docker compose exec redis redis-cli -n 1 --scan   # sesudah redirect
+pendekin-database-pendekin-cache-link:demo01
+
+$ docker compose exec redis redis-cli -n 1 TTL "pendekin-database-pendekin-cache-link:demo01"
+3600

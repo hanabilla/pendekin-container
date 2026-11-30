@@ -1,0 +1,18 @@
+$ curl -i http://localhost:8001/health
+HTTP/1.1 200 OK
+{"status":"ok","database":"connected","cache":"connected"}
+
+$ curl -i http://localhost:8001/demo01
+HTTP/1.1 302 Found
+Location: https://example.com/demo
+
+$ curl -o /dev/null -w "%{http_code}" http://localhost:8001/kodetidakada
+404
+
+$ curl -o /dev/null -w "%{http_code}" http://localhost:8001/
+200
+
+$ curl -o /dev/null -w "%{http_code}" untuk link nonaktif, kedaluwarsa, dan alias
+/nonaktif [410]
+/kedaluwarsa [410]
+/portfolio [302]

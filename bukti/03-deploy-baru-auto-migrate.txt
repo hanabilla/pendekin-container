@@ -1,0 +1,70 @@
+$ docker compose down -v        # database dikosongkan total
+ Container pendekin-app-1  Stopping
+ Container pendekin-app-1  Stopped
+ Container pendekin-app-1  Removing
+ Container pendekin-app-1  Removed
+ Container pendekin-redis-1  Stopping
+ Container pendekin-db-1  Stopping
+ Container pendekin-redis-1  Stopped
+ Container pendekin-redis-1  Removing
+ Container pendekin-redis-1  Removed
+ Container pendekin-db-1  Stopped
+ Container pendekin-db-1  Removing
+ Container pendekin-db-1  Removed
+ Network pendekin_public  Removing
+ Volume pendekin_db_data  Removing
+ Network pendekin_internal  Removing
+ Volume pendekin_db_data  Removed
+ Network pendekin_public  Removed
+ Network pendekin_internal  Removed
+
+$ docker compose up -d --wait
+ Network pendekin_public  Creating
+ Network pendekin_public  Created
+ Network pendekin_internal  Creating
+ Network pendekin_internal  Created
+ Volume pendekin_db_data  Creating
+ Volume pendekin_db_data  Created
+ Container pendekin-db-1  Creating
+ Container pendekin-redis-1  Creating
+ Container pendekin-db-1  Created
+ Container pendekin-redis-1  Created
+ Container pendekin-app-1  Creating
+ Container pendekin-app-1  Created
+ Container pendekin-db-1  Starting
+ Container pendekin-redis-1  Starting
+ Container pendekin-redis-1  Started
+ Container pendekin-db-1  Started
+ Container pendekin-redis-1  Waiting
+ Container pendekin-db-1  Waiting
+ Container pendekin-db-1  Healthy
+ Container pendekin-redis-1  Healthy
+ Container pendekin-app-1  Starting
+ Container pendekin-app-1  Started
+ Container pendekin-app-1  Waiting
+ Container pendekin-db-1  Waiting
+ Container pendekin-redis-1  Waiting
+ Container pendekin-db-1  Healthy
+ Container pendekin-redis-1  Healthy
+ Container pendekin-app-1  Healthy
+
+$ docker compose ps
+NAME               IMAGE                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+pendekin-app-1     nielldd/pendekin-app:local   "sh /var/www/html/do…"   app       17 seconds ago   Up 5 seconds (healthy)    0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp
+pendekin-db-1      mysql:8.4                    "docker-entrypoint.s…"   db        17 seconds ago   Up 16 seconds (healthy)   3306/tcp, 33060/tcp
+pendekin-redis-1   redis:7-alpine               "docker-entrypoint.s…"   redis     17 seconds ago   Up 16 seconds (healthy)   6379/tcp
+
+$ docker compose logs app    # migrate + seed otomatis oleh entrypoint
+app-1  | [entrypoint] php artisan migrate --force
+app-1  |    INFO  Preparing database.  
+app-1  |   Creating migration table ...................................... 13.57ms DONE
+app-1  |    INFO  Running migrations.  
+app-1  |   0001_01_01_000000_create_users_table .......................... 51.59ms DONE
+app-1  |   0001_01_01_000001_create_cache_table .......................... 29.09ms DONE
+app-1  |   0001_01_01_000002_create_jobs_table ........................... 58.60ms DONE
+app-1  |   2026_11_16_153740_create_personal_access_tokens_table ......... 32.53ms DONE
+app-1  |   2026_11_16_153834_create_links_table .......................... 48.30ms DONE
+app-1  |   2026_11_16_153835_create_link_daily_stats_table ............... 40.81ms DONE
+app-1  | [entrypoint] php artisan db:seed --force
+app-1  |    INFO  Seeding database.  
+app-1  |    INFO  Server running on [http://0.0.0.0:8000].  

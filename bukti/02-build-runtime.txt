@@ -1,0 +1,42 @@
+$ docker build --target runtime -t nielldd/pendekin-app:local .
+Step 1/34 : FROM php:8.3-cli-alpine AS php-base
+Step 2/34 : ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/install-php-extensions
+Step 3/34 : RUN chmod 0755 /usr/local/bin/install-php-extensions
+Step 4/34 : RUN install-php-extensions pdo_mysql pdo_sqlite pcntl bcmath zip
+Step 5/34 : COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+Step 6/34 : WORKDIR /var/www/html
+Step 7/34 : FROM php-base AS test
+Step 8/34 : COPY composer.json composer.lock ./
+Step 9/34 : RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader
+Step 10/34 : COPY . .
+Step 11/34 : RUN composer dump-autoload --no-interaction  && cp .env.example .env  && php artisan key:generate --no-interaction
+Step 12/34 : CMD ["php", "artisan", "test", "--compact"]
+Step 13/34 : FROM php-base AS vendor-prod
+Step 14/34 : COPY composer.json composer.lock ./
+Step 15/34 : RUN composer install --no-dev --no-interaction --no-progress --no-scripts --no-autoloader --prefer-dist
+Step 16/34 : FROM node:22-alpine AS assets
+Step 17/34 : WORKDIR /app
+Step 18/34 : COPY package.json package-lock.json .npmrc ./
+Step 19/34 : RUN npm install --no-audit --no-fund
+Step 20/34 : COPY vite.config.js ./
+Step 21/34 : COPY resources ./resources
+Step 22/34 : COPY public ./public
+Step 23/34 : RUN npm run build
+Step 24/34 : FROM php-base AS runtime
+Step 25/34 : ENV APP_ENV=production     APP_DEBUG=false     PHP_CLI_SERVER_WORKERS=4
+Step 26/34 : COPY --from=vendor-prod /var/www/html/vendor ./vendor
+Step 27/34 : COPY . .
+Step 28/34 : COPY --from=assets /app/public/build ./public/build
+Step 29/34 : RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache  && composer dump-autoload --no-dev --optimize --no-scripts --no-interaction  && php artisan package:discover --ansi  && chown -R www-data:www-data storage bootstrap/cache
+Step 30/34 : USER www-data
+Step 31/34 : EXPOSE 8000
+Step 32/34 : HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5   CMD wget -q --spider http://127.0.0.1:8000/health || exit 1
+Step 33/34 : ENTRYPOINT ["sh", "/var/www/html/docker/entrypoint.sh"]
+Step 34/34 : CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+Successfully built 5cbccae3b281
+Successfully tagged nielldd/pendekin-app:local
+
+$ docker images
+REPOSITORY:TAG                     IMAGE ID       SIZE
+nielldd/pendekin-app:local         5cbccae3b281   225MB
+pendekin:test                      186291d5ac9a   311MB

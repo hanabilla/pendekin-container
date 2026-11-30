@@ -1,0 +1,27 @@
+$ docker compose down
+ Network pendekin_internal  Removing
+ Network pendekin_public  Removed
+ Network pendekin_internal  Removed
+
+$ docker compose up -d --wait
+ Container pendekin-redis-1  Healthy
+ Container pendekin-app-1  Healthy
+
+$ docker compose logs app | grep -E "migrate|Nothing"
+app-1  | [entrypoint] php artisan migrate --force
+app-1  |    INFO  Nothing to migrate.  
+
+$ docker compose exec db sh -c "mysql -u\$MYSQL_USER -p\$MYSQL_PASSWORD pendekin -e \"SELECT code, original_url FROM links\""
+code	original_url
+demo01	https://example.com/demo
+portfolio	https://example.com/portfolio
+nonaktif	https://example.com/nonaktif
+kedaluwarsa	https://example.com/kedaluwarsa
+
+$ docker volume ls | grep pendekin
+local     pendekin_db_data
+
+$ docker inspect -f "{{.Name}} {{.HostConfig.RestartPolicy.Name}}" (semua service)
+/pendekin-app-1 unless-stopped
+/pendekin-db-1 unless-stopped
+/pendekin-redis-1 unless-stopped

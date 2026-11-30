@@ -1,0 +1,15 @@
+$ docker compose stop db
+ Container pendekin-db-1  Stopping
+ Container pendekin-db-1  Stopped
+
+$ curl -i http://localhost:8001/health
+HTTP/1.1 503 Service Unavailable
+{"status":"error","database":"disconnected","cache":"connected"}
+
+$ docker compose start db
+ Container pendekin-db-1  Starting
+ Container pendekin-db-1  Started
+
+$ curl -i http://localhost:8001/health
+HTTP/1.1 200 OK
+{"status":"ok","database":"connected","cache":"connected"}

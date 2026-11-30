@@ -1,0 +1,20 @@
+$ docker build --target test -t pendekin:test .
+Step 1/12 : FROM php:8.3-cli-alpine AS php-base
+Step 2/12 : ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/install-php-extensions
+Step 3/12 : RUN chmod 0755 /usr/local/bin/install-php-extensions
+Step 4/12 : RUN install-php-extensions pdo_mysql pdo_sqlite pcntl bcmath zip
+Step 5/12 : COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+Step 6/12 : WORKDIR /var/www/html
+Step 7/12 : FROM php-base AS test
+Step 8/12 : COPY composer.json composer.lock ./
+Step 9/12 : RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader
+Step 10/12 : COPY . .
+Step 11/12 : RUN composer dump-autoload --no-interaction  && cp .env.example .env  && php artisan key:generate --no-interaction
+Step 12/12 : CMD ["php", "artisan", "test", "--compact"]
+Successfully built 186291d5ac9a
+Successfully tagged pendekin:test
+
+$ docker run --rm pendekin:test
+  ............................
+  Tests:    28 passed (95 assertions)
+  Duration: 0.86s
